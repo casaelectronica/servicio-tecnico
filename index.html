@@ -367,6 +367,7 @@
             display: flex;
             align-items: center;
             gap: 0.65rem;
+            flex-wrap: wrap;
         }
 
         .btn {
@@ -1163,6 +1164,9 @@
                             </button>
                         </div>
                         <div class="action-group-right">
+                            <button type="button" class="btn btn-secondary" id="btnVaciarNuevo" onclick="solicitarLimpiarRegistroNuevo()" style="display: none; border-color: rgba(245, 158, 11, 0.5); color: var(--accent-amber);">
+                                <i data-lucide="eraser"></i> VACIAR
+                            </button>
                             <button type="button" class="btn btn-danger" onclick="eliminarOrdenActual()">
                                 <i data-lucide="trash-2"></i> ELIMINAR
                             </button>
@@ -1689,6 +1693,22 @@
         </div>
     </div>
 
+    <!-- MODAL CONFIRMAR VACIAR REGISTRO NUEVO -->
+    <div id="modalVaciarNuevoOverlay" class="modal-overlay">
+        <div class="floating-form-box" style="max-width: 420px;">
+            <h3><i data-lucide="eraser"></i> LIMPIAR CAMPOS</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.45;">
+                ¿DESEAS LIMPIAR TODOS LOS CAMPOS DE ESTE REGISTRO NUEVO SIN GUARDAR?
+            </p>
+            <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 0.5rem;">
+                <button type="button" class="btn btn-secondary" onclick="cerrarModalVaciarNuevo()">NO, CONSERVAR</button>
+                <button type="button" class="btn btn-warning" onclick="confirmarVaciarRegistroNuevo()">
+                    <i data-lucide="trash-2"></i> SÍ, VACIAR
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div id="toast">
         <i data-lucide="check-circle" style="color: var(--accent-green);"></i>
         <span id="toastMsg">OPERACIÓN REALIZADA</span>
@@ -1731,6 +1751,16 @@
             window.addEventListener('online', actualizarEstadoRed);
             window.addEventListener('offline', actualizarEstadoRed);
             actualizarEstadoRed();
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (document.getElementById('modalVaciarNuevoOverlay').style.display === 'flex') {
+                        cerrarModalVaciarNuevo();
+                    } else if (!currentOrderId && !hayModalAbierto() && activeTab !== 'stickers') {
+                        solicitarLimpiarRegistroNuevo();
+                    }
+                }
+            });
 
             await cargarDatosDesdeSheet();
             ultimaSincronizacionMs = Date.now();
@@ -2079,6 +2109,64 @@
             }
         }
 
+        function tieneDatosIdentificacion() {
+            return CAMPOS_IDENTIFICACION.some(id => {
+                const el = document.getElementById(id);
+                return el && el.value.trim() !== '';
+            });
+        }
+
+        function actualizarBloqueoReparacionRegistroNuevo() {
+            if (currentOrderId) return;
+            setCamposReparacionBloqueados(!tieneDatosIdentificacion());
+        }
+
+        function actualizarVisibilidadBtnVaciar() {
+            const btnVaciar = document.getElementById('btnVaciarNuevo');
+            if (!btnVaciar) return;
+            btnVaciar.style.display = !currentOrderId ? 'inline-flex' : 'none';
+        }
+
+        function hayDatosEnRegistroNuevo() {
+            const tieneId = CAMPOS_IDENTIFICACION.some(id => {
+                const el = document.getElementById(id);
+                return el && el.value.trim() !== '';
+            });
+            const tieneRep = CAMPOS_REPARACION.some(id => {
+                const el = document.getElementById(id);
+                return el && el.value.trim() !== '';
+            });
+            const tecnicoSel = (document.getElementById('repTecnico').value || '').trim() !== '';
+            const estadoNoDefault = (document.getElementById('repEstado').value || 'PENDIENTE') !== 'PENDIENTE';
+            return tieneId || tieneRep || tecnicoSel || estadoNoDefault;
+        }
+
+        function hayModalAbierto() {
+            return Array.from(document.querySelectorAll('.modal-overlay')).some(modal => {
+                return window.getComputedStyle(modal).display !== 'none';
+            });
+        }
+
+        function solicitarLimpiarRegistroNuevo() {
+            if (currentOrderId) return;
+            if (!hayDatosEnRegistroNuevo()) {
+                showToast('LOS CAMPOS YA ESTÁN VACÍOS');
+                return;
+            }
+            document.getElementById('modalVaciarNuevoOverlay').style.display = 'flex';
+            lucide.createIcons();
+        }
+
+        function cerrarModalVaciarNuevo() {
+            document.getElementById('modalVaciarNuevoOverlay').style.display = 'none';
+        }
+
+        function confirmarVaciarRegistroNuevo() {
+            cerrarModalVaciarNuevo();
+            nuevoRegistro();
+            showToast('CAMPOS LIMPIADOS');
+        }
+
         function actualizarVisibilidadBotonesEntrada(visible) {
             const displayValue = visible ? 'inline-flex' : 'none';
             const btnTicket = document.getElementById('btnTicketId');
@@ -2231,6 +2319,12 @@
                 document.getElementById('tabReparaciones').classList.add('active');
                 sidebarContainer.style.display = 'block';
                 containerLayout.classList.remove('full-width');
+                if (!currentOrderId) {
+                    actualizarBloqueoReparacionRegistroNuevo();
+                    if (!tieneDatosIdentificacion()) {
+                        showToast('PRIMERO INGRESA DATOS EN IDENTIFICACIÓN');
+                    }
+                }
             } else if (tabName === 'stickers') {
                 document.getElementById('sectionStickers').classList.add('active');
                 document.getElementById('tabStickers').classList.add('active');
@@ -2750,6 +2844,9 @@
             if (al) {
                 document.getElementById('nombre').value = al.nombre;
                 document.getElementById('telefono').value = al.telefono;
+                if (!currentOrderId) {
+                    actualizarBloqueoReparacionRegistroNuevo();
+                }
                 verificarCambiosIdentificacion();
                 showToast(`ALIADO ${al.nombre} CARGADO`);
             }
@@ -2761,12 +2858,18 @@
                 input.addEventListener('input', (e) => {
                     if (e.target.id === 'repTotalPagar' || e.target.id === 'repValorRepuesto' || e.target.id === 'txtPrecioSticker') {
                         formatCurrencyInput(e.target);
+                        if (!currentOrderId) {
+                            actualizarBloqueoReparacionRegistroNuevo();
+                        }
                         return;
                     }
                     if (!['telefono', 'claveWeb', 'inputTelefonoAliado'].includes(e.target.id)) {
                         const start = e.target.selectionStart, end = e.target.selectionEnd;
                         e.target.value = e.target.value.toUpperCase();
                         e.target.setSelectionRange(start, end);
+                    }
+                    if (!currentOrderId) {
+                        actualizarBloqueoReparacionRegistroNuevo();
                     }
                     verificarCambiosIdentificacion();
                     verificarCambiosReparacion();
@@ -2797,6 +2900,7 @@
             syncTecnicoUI('');
             setCamposIdentificacionBloqueados(false);
             setCamposReparacionBloqueados(false);
+            actualizarBloqueoReparacionRegistroNuevo();
             actualizarVisibilidadBotonesEntrada(false);
 
             const numOrden = generarNumeroOrden();
@@ -2817,6 +2921,7 @@
             document.getElementById('btnActualizarRep').style.display = 'none';
             document.getElementById('btnMandarMensajeRep').style.display = 'none';
 
+            actualizarVisibilidadBtnVaciar();
             renderOrdersList(document.getElementById('searchInput').value);
             switchTab('identificacion');
         }
@@ -2875,6 +2980,7 @@
             document.getElementById('btnEditarRep').style.display = 'inline-flex';
             document.getElementById('btnMandarMensajeRep').style.display = 'inline-flex';
 
+            actualizarVisibilidadBtnVaciar();
             renderOrdersList(document.getElementById('searchInput').value);
         }
 
