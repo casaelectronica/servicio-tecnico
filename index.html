@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Casa Electrónica - Servicio Técnico</title>
+    <title>Casa Electrónica - Servicio Técnico y Ventas</title>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- SheetJS (XLSX) para exportar e importar Excel real -->
@@ -595,6 +595,83 @@
             padding-bottom: 0.65rem;
         }
 
+        /* ESTILOS MÓDULO FACTURA / VENTA (PESTAÑA 4) */
+        .factura-cliente-banner {
+            background: rgba(0, 242, 254, 0.06);
+            border: 1px solid rgba(0, 242, 254, 0.35);
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.25rem;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .factura-cliente-banner.sin-orden {
+            background: rgba(239, 68, 68, 0.08);
+            border-color: rgba(239, 68, 68, 0.45);
+        }
+
+        .factura-tabla-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            background: rgba(11, 15, 23, 0.5);
+        }
+
+        .factura-tabla {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 680px;
+        }
+
+        .factura-tabla th {
+            background: #111722;
+            color: var(--accent-cyan);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-align: left;
+            padding: 0.75rem 0.65rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .factura-tabla td {
+            padding: 0.55rem 0.65rem;
+            border-bottom: 1px solid rgba(42, 54, 79, 0.45);
+            vertical-align: middle;
+        }
+
+        .factura-tabla input {
+            padding: 0.45rem 0.6rem;
+            font-size: 0.85rem;
+        }
+
+        .factura-totales-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1.25rem;
+        }
+
+        .factura-total-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            text-align: right;
+        }
+
+        .factura-total-box.destacado {
+            border-color: var(--accent-green);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
         /* ESTILOS MODAL COPIA DE SEGURIDAD */
         .backup-actions-grid {
             display: grid;
@@ -1007,7 +1084,7 @@
             .col-6, .col-4, .col-3 {
                 grid-column: span 12;
             }
-            .backup-actions-grid {
+            .backup-actions-grid, .factura-cliente-banner, .factura-totales-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -1025,7 +1102,7 @@
         </div>
         <div style="display: flex; align-items: center; gap: 1rem;">
             <div id="networkStatusBadge" class="net-online">ONLINE</div>
-            <span style="font-size: 0.75rem; color: var(--text-muted); text-align: right; display: block;">SISTEMA TÉCNICO</span>
+            <span style="font-size: 0.75rem; color: var(--text-muted); text-align: right; display: block;">SISTEMA TÉCNICO Y VENTAS</span>
         </div>
     </header>
 
@@ -1039,6 +1116,9 @@
             </button>
             <button class="nav-tab" id="tabStickers" onclick="switchTab('stickers')">
                 <i data-lucide="tag"></i> 3. STICKERS
+            </button>
+            <button class="nav-tab" id="tabFactura" onclick="switchTab('factura')">
+                <i data-lucide="receipt"></i> 4. FACTURA
             </button>
         </div>
         <div class="nav-actions-group">
@@ -1067,6 +1147,9 @@
                     <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
                         <button type="button" class="btn btn-secondary" onclick="nuevoRegistro()" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">
                             <i data-lucide="plus-circle"></i> NUEVO
+                        </button>
+                        <button type="button" class="btn btn-warning" onclick="iniciarVentaRapida()" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">
+                            <i data-lucide="zap"></i> VENTA RÁPIDA
                         </button>
                         <button type="button" id="btnAliadoLista" class="btn btn-secondary" onclick="abrirModalListaAliados()" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">
                             <i data-lucide="users"></i> ALIADO
@@ -1107,12 +1190,12 @@
 
                         <div class="form-group col-4">
                             <label for="articulo">ARTÍCULO</label>
-                            <input type="text" id="articulo" name="articulo" placeholder="EJ: LAPTOP, CONSOLA" required>
+                            <input type="text" id="articulo" name="articulo" placeholder="EJ: LAPTOP, CONSOLA O VENTA" required>
                         </div>
 
                         <div class="form-group col-4">
                             <label for="marca">MARCA</label>
-                            <input type="text" id="marca" name="marca" placeholder="EJ: LENOVO, SONY" required>
+                            <input type="text" id="marca" name="marca" placeholder="EJ: LENOVO, SONY">
                         </div>
 
                         <div class="form-group col-6">
@@ -1131,8 +1214,8 @@
                         </div>
 
                         <div class="form-group col-6">
-                            <label for="sintomas">SÍNTOMAS REPORTADOS (PROBLEMA)</label>
-                            <textarea id="sintomas" name="sintomas" placeholder="DESCRIPCIÓN DETALLADA DE LA FALLA..." required></textarea>
+                            <label for="sintomas">SÍNTOMAS REPORTADOS / CONCEPTO</label>
+                            <textarea id="sintomas" name="sintomas" placeholder="DESCRIPCIÓN DETALLADA DE LA FALLA O COMPRA..." required></textarea>
                         </div>
 
                         <div class="form-group col-6">
@@ -1158,6 +1241,9 @@
                             </button>
                             <button type="button" class="btn btn-success" id="btnEntradaId" onclick="abrirModalEntrada()" style="display: none;">
                                 <i data-lucide="printer"></i> ENTRADA
+                            </button>
+                            <button type="button" class="btn btn-primary" id="btnIrAFacturaId" onclick="switchTab('factura')" style="display: none;">
+                                <i data-lucide="receipt"></i> IR A FACTURA
                             </button>
                             <button type="button" class="btn btn-whatsapp" id="btnMandarMensajeId" onclick="abrirModalMensajePersonalizado()" style="display: none;">
                                 <i data-lucide="message-square"></i> MENSAJE
@@ -1399,6 +1485,114 @@
                     <button class="btn btn-primary" onclick="imprimirSticker()" style="justify-content: center; padding: 12px; font-size: 0.95rem;">
                         <i data-lucide="printer"></i> IMPRIMIR EN MARKLIFE D100
                     </button>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 4: FACTURA DE VENTA -->
+            <div id="sectionFactura" class="tab-content">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i data-lucide="receipt"></i> 4. FACTURACIÓN Y VENTAS
+                    </div>
+                    <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-secondary" onclick="switchTab('identificacion')" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">
+                            <i data-lucide="user-plus"></i> REGISTRAR CLIENTE PRIMERO
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BANNER DATOS DEL CLIENTE VINCULADO -->
+                <div class="factura-cliente-banner" id="facturaClienteBanner">
+                    <div>
+                        <label>N° ORDEN / FACTURA</label>
+                        <div id="facOrdenDisplay" style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 800; color: var(--accent-cyan);">---</div>
+                    </div>
+                    <div>
+                        <label>CLIENTE</label>
+                        <div id="facClienteDisplay" style="font-size: 0.9rem; font-weight: 700;">SIN GUARDAR EN IDENTIFICACIÓN</div>
+                    </div>
+                    <div>
+                        <label>TELÉFONO</label>
+                        <div id="facTelefonoDisplay" style="font-size: 0.9rem; font-weight: 700;">---</div>
+                    </div>
+                    <div>
+                        <label for="facFechaVenta">FECHA DE VENTA</label>
+                        <input type="date" id="facFechaVenta">
+                    </div>
+                </div>
+
+                <!-- DETALLE DE PRODUCTOS / ITEMS DE VENTA -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <label style="font-size: 0.8rem; color: var(--accent-cyan); font-weight: 700;">ARTÍCULOS / PRODUCTOS VENDIDOS:</label>
+                    <button type="button" class="btn btn-success" onclick="agregarFilaFactura()" style="padding: 0.45rem 0.9rem; font-size: 0.78rem;">
+                        <i data-lucide="plus"></i> AGREGAR ARTÍCULO
+                    </button>
+                </div>
+
+                <div class="factura-tabla-wrapper">
+                    <table class="factura-tabla">
+                        <thead>
+                            <tr>
+                                <th style="width: 75px;">CANT.</th>
+                                <th>DESCRIPCIÓN DEL PRODUCTO / SERVICIO</th>
+                                <th style="width: 150px;">PRECIO UNIT. ($)</th>
+                                <th style="width: 150px;">COSTO INT. ($)</th>
+                                <th style="width: 145px;">SUBTOTAL ($)</th>
+                                <th style="width: 50px; text-align: center;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaItemsFacturaBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="form-grid" style="margin-top: 1rem;">
+                    <div class="form-group col-6">
+                        <label for="facMetodoPago">MÉTODO DE PAGO</label>
+                        <select id="facMetodoPago">
+                            <option value="EFECTIVO">EFECTIVO</option>
+                            <option value="BANCOLOMBIA / QR">BANCOLOMBIA / QR</option>
+                            <option value="NEQUI / DAVIPLATA">NEQUI / DAVIPLATA</option>
+                            <option value="TRANSFERENCIA / PSE">TRANSFERENCIA / PSE</option>
+                            <option value="CRÉDITO / PENDIENTE">CRÉDITO / PENDIENTE</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="facGarantia">GARANTÍA / OBSERVACIONES DE VENTA</label>
+                        <input type="text" id="facGarantia" placeholder="EJ: 3 MESES DE GARANTÍA POR DEFECTOS DE FÁBRICA">
+                    </div>
+                </div>
+
+                <!-- RESUMEN DE TOTALES -->
+                <div class="factura-totales-grid">
+                    <div class="factura-total-box">
+                        <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">COSTO TOTAL MERCANCÍA</span>
+                        <span id="facTotalCostoDisplay" style="font-family: var(--font-mono); font-size: 1.2rem; font-weight: 800; color: var(--accent-amber);">$ 0</span>
+                    </div>
+                    <div class="factura-total-box">
+                        <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">GANANCIA NETA VENTA</span>
+                        <span id="facGananciaNetaDisplay" style="font-family: var(--font-mono); font-size: 1.2rem; font-weight: 800; color: var(--accent-cyan);">$ 0</span>
+                    </div>
+                    <div class="factura-total-box destacado">
+                        <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">TOTAL FACTURA A PAGAR</span>
+                        <span id="facTotalPagarDisplay" style="font-family: var(--font-mono); font-size: 1.45rem; font-weight: 900; color: var(--accent-green);">$ 0</span>
+                    </div>
+                </div>
+
+                <!-- BARRA DE ACCIONES DE FACTURA (SIN BOTÓN DE GUARDAR EN INGRESOS) -->
+                <div class="action-bar">
+                    <div class="action-group-left">
+                        <button type="button" class="btn btn-primary" onclick="imprimirFacturaVentaPDF()">
+                            <i data-lucide="printer"></i> IMPRIMIR / GUARDAR PDF
+                        </button>
+                        <button type="button" class="btn btn-whatsapp" onclick="enviarFacturaVentaWhatsApp()">
+                            <i data-lucide="message-circle"></i> ENVIAR WHATSAPP
+                        </button>
+                    </div>
+                    <div class="action-group-right">
+                        <button type="button" class="btn btn-secondary" onclick="limpiarItemsFactura()">
+                            <i data-lucide="eraser"></i> LIMPIAR ITEMS
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -1732,6 +1926,9 @@
         let activeTab = 'identificacion';
         let periodoIngresoActual = 'DIA';
 
+        // Ítems de la factura de venta (Pestaña 4)
+        let itemsFacturaVenta = [];
+
         // Sincronización inteligente al volver a la pestaña/ventana (espera 5 minutos)
         let ordenActivaAntesDeSync = null;
         let ultimaSincronizacionMs = Date.now();
@@ -1756,7 +1953,7 @@
                 if (e.key === 'Escape') {
                     if (document.getElementById('modalVaciarNuevoOverlay').style.display === 'flex') {
                         cerrarModalVaciarNuevo();
-                    } else if (!currentOrderId && !hayModalAbierto() && activeTab !== 'stickers') {
+                    } else if (!currentOrderId && !hayModalAbierto() && activeTab !== 'stickers' && activeTab !== 'factura') {
                         solicitarLimpiarRegistroNuevo();
                     }
                 }
@@ -1774,7 +1971,287 @@
 
             renderizarBotonesMedidasSticker();
             cambiarEstadoSticker();
+            limpiarItemsFactura();
         });
+
+        /* ================= ACCIÓN VENTA RÁPIDA ================= */
+        function iniciarVentaRapida() {
+            nuevoRegistro();
+            document.getElementById('articulo').value = 'VENTA';
+            document.getElementById('marca').value = 'N/A';
+            document.getElementById('serie').value = 'N/A';
+            document.getElementById('contrasena').value = 'N/A';
+            document.getElementById('sintomas').value = 'VENTA DE PRODUCTO / ARTÍCULO';
+            actualizarBloqueoReparacionRegistroNuevo();
+            document.getElementById('nombre').focus();
+            showToast('VENTA RÁPIDA LISTA: INGRESA NOMBRE Y TELÉFONO');
+        }
+
+        /* ================= MÓDULO 4: FACTURACIÓN Y VENTAS ================= */
+        function actualizarCabeceraFactura() {
+            const banner = document.getElementById('facturaClienteBanner');
+            const ordenEl = document.getElementById('facOrdenDisplay');
+            const clienteEl = document.getElementById('facClienteDisplay');
+            const telEl = document.getElementById('facTelefonoDisplay');
+            const fechaInput = document.getElementById('facFechaVenta');
+
+            if (!fechaInput.value) {
+                fechaInput.value = obtenerFechaLocalISO();
+            }
+
+            if (currentOrderId) {
+                const ordenObj = ordenesDB.find(o => String(o.orden) === String(currentOrderId));
+                banner.classList.remove('sin-orden');
+                ordenEl.textContent = ordenObj ? ordenObj.orden : currentOrderId;
+                clienteEl.textContent = ordenObj ? (ordenObj.nombre || 'SIN NOMBRE') : document.getElementById('nombre').value;
+                telEl.textContent = ordenObj ? (ordenObj.telefono || 'SIN TELÉFONO') : document.getElementById('telefono').value;
+            } else {
+                banner.classList.add('sin-orden');
+                ordenEl.textContent = document.getElementById('orden').value || 'SIN GUARDAR';
+                clienteEl.textContent = '⚠️ GUARDA PRIMERO AL CLIENTE EN 1. IDENTIFICACIÓN';
+                telEl.textContent = document.getElementById('telefono').value || '---';
+            }
+        }
+
+        function limpiarItemsFactura() {
+            itemsFacturaVenta = [
+                { cantidad: 1, descripcion: '', precioUnitario: 0, costoUnitario: 0 }
+            ];
+            document.getElementById('facFechaVenta').value = obtenerFechaLocalISO();
+            document.getElementById('facGarantia').value = '';
+            renderizarTablaFactura();
+        }
+
+        function agregarFilaFactura() {
+            itemsFacturaVenta.push({ cantidad: 1, descripcion: '', precioUnitario: 0, costoUnitario: 0 });
+            renderizarTablaFactura();
+        }
+
+        function eliminarFilaFactura(index) {
+            if (itemsFacturaVenta.length <= 1) {
+                itemsFacturaVenta[0] = { cantidad: 1, descripcion: '', precioUnitario: 0, costoUnitario: 0 };
+            } else {
+                itemsFacturaVenta.splice(index, 1);
+            }
+            renderizarTablaFactura();
+        }
+
+        function actualizarItemFactura(index, campo, valorRaw) {
+            if (!itemsFacturaVenta[index]) return;
+            if (campo === 'cantidad') {
+                const cant = parseInt(String(valorRaw).replace(/\D/g, ''), 10) || 1;
+                itemsFacturaVenta[index].cantidad = Math.max(1, cant);
+            } else if (campo === 'descripcion') {
+                itemsFacturaVenta[index].descripcion = String(valorRaw || '').toUpperCase();
+            } else if (campo === 'precioUnitario') {
+                const num = parseInt(String(valorRaw).replace(/\D/g, ''), 10) || 0;
+                itemsFacturaVenta[index].precioUnitario = num;
+            } else if (campo === 'costoUnitario') {
+                const num = parseInt(String(valorRaw).replace(/\D/g, ''), 10) || 0;
+                itemsFacturaVenta[index].costoUnitario = num;
+            }
+            recalcularTotalesFactura(index);
+        }
+
+        function recalcularTotalesFactura(indexEditado = null) {
+            let totalVenta = 0;
+            let totalCosto = 0;
+
+            itemsFacturaVenta.forEach((item, idx) => {
+                const subVenta = (item.cantidad || 1) * (item.precioUnitario || 0);
+                const subCosto = (item.cantidad || 1) * (item.costoUnitario || 0);
+                totalVenta += subVenta;
+                totalCosto += subCosto;
+
+                if (indexEditado === idx) {
+                    const subEl = document.getElementById(`subItemFactura_${idx}`);
+                    if (subEl) subEl.textContent = `$ ${formatearMilesCOP(subVenta) || '0'}`;
+                }
+            });
+
+            const gananciaNeta = totalVenta - totalCosto;
+            document.getElementById('facTotalCostoDisplay').textContent = `$ ${formatearMilesCOP(totalCosto) || '0'}`;
+            document.getElementById('facGananciaNetaDisplay').textContent = `$ ${formatearMilesCOP(gananciaNeta) || '0'}`;
+            document.getElementById('facTotalPagarDisplay').textContent = `$ ${formatearMilesCOP(totalVenta) || '0'}`;
+        }
+
+        function renderizarTablaFactura() {
+            const tbody = document.getElementById('tablaItemsFacturaBody');
+            tbody.innerHTML = '';
+
+            itemsFacturaVenta.forEach((item, idx) => {
+                const subTotal = (item.cantidad || 1) * (item.precioUnitario || 0);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        <input type="number" min="1" value="${item.cantidad}" onchange="actualizarItemFactura(${idx}, 'cantidad', this.value)" oninput="actualizarItemFactura(${idx}, 'cantidad', this.value)">
+                    </td>
+                    <td>
+                        <input type="text" value="${escaparHTML(item.descripcion)}" placeholder="EJ: CARGADOR ORIGINAL, SSD 480GB, CABLE HDMI..." oninput="this.value = this.value.toUpperCase(); actualizarItemFactura(${idx}, 'descripcion', this.value)">
+                    </td>
+                    <td>
+                        <input type="text" inputmode="numeric" value="${item.precioUnitario ? formatearMilesCOP(item.precioUnitario) : ''}" placeholder="0" oninput="this.value = formatearMilesCOP(this.value); actualizarItemFactura(${idx}, 'precioUnitario', this.value)">
+                    </td>
+                    <td>
+                        <input type="text" inputmode="numeric" value="${item.costoUnitario ? formatearMilesCOP(item.costoUnitario) : ''}" placeholder="0" oninput="this.value = formatearMilesCOP(this.value); actualizarItemFactura(${idx}, 'costoUnitario', this.value)">
+                    </td>
+                    <td style="font-family: var(--font-mono); font-weight: 800; color: var(--accent-green);" id="subItemFactura_${idx}">
+                        $ ${formatearMilesCOP(subTotal) || '0'}
+                    </td>
+                    <td style="text-align: center;">
+                        <button type="button" class="btn btn-danger" onclick="eliminarFilaFactura(${idx})" style="padding: 0.35rem 0.5rem;">
+                            <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            recalcularTotalesFactura();
+            lucide.createIcons();
+        }
+
+        function imprimirFacturaVentaPDF() {
+            if (!currentOrderId) {
+                alert('PRIMERO GUARDA AL CLIENTE EN "1. IDENTIFICACIÓN".');
+                return;
+            }
+
+            const itemsValidos = itemsFacturaVenta.filter(it => it.descripcion.trim() !== '');
+            if (itemsValidos.length === 0) {
+                alert('NO HAY ARTÍCULOS EN LA FACTURA PARA IMPRIMIR.');
+                return;
+            }
+
+            const ordenObj = ordenesDB.find(o => String(o.orden) === String(currentOrderId)) || {};
+            const orden = escaparHTML(ordenObj.orden || currentOrderId);
+            const nombre = escaparHTML(ordenObj.nombre || document.getElementById('nombre').value);
+            const telefono = escaparHTML(ordenObj.telefono || document.getElementById('telefono').value);
+            const fechaVenta = escaparHTML(document.getElementById('facFechaVenta').value || obtenerFechaLocalISO());
+            const metodoPago = escaparHTML(document.getElementById('facMetodoPago').value);
+            const garantia = escaparHTML(document.getElementById('facGarantia').value || 'NO APLICA');
+
+            let totalVenta = 0;
+            const filasHTML = itemsValidos.map(it => {
+                const sub = it.cantidad * it.precioUnitario;
+                totalVenta += sub;
+                return `
+                    <tr>
+                        <td style="text-align: center; padding: 7px; border-bottom: 1px solid #ccc;">${it.cantidad}</td>
+                        <td style="padding: 7px; border-bottom: 1px solid #ccc;">${escaparHTML(it.descripcion)}</td>
+                        <td style="text-align: right; padding: 7px; border-bottom: 1px solid #ccc;">$ ${formatearMilesCOP(it.precioUnitario) || '0'}</td>
+                        <td style="text-align: right; padding: 7px; border-bottom: 1px solid #ccc; font-weight: bold;">$ ${formatearMilesCOP(sub) || '0'}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const w = window.open('', '_blank', 'width=880,height=720');
+            if (!w) {
+                alert('PERMITE LAS VENTANAS EMERGENTES PARA IMPRIMIR LA FACTURA.');
+                return;
+            }
+
+            w.document.write(`
+                <!DOCTYPE html>
+                <html lang="es">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Factura de Venta - ${orden}</title>
+                    <style>
+                        @page { size: letter portrait; margin: 12mm; }
+                        body { font-family: Arial, sans-serif; color: #000; padding: 15px; }
+                        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 12px; margin-bottom: 16px; }
+                        .header img { max-height: 65px; max-width: 150px; object-fit: contain; }
+                        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; font-size: 13px; border: 1px solid #000; padding: 10px; }
+                        table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 13px; }
+                        th { background: #f2f2f2; border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; padding: 8px; text-align: left; }
+                        .total-box { text-align: right; font-size: 18px; font-weight: bold; padding: 10px; border-top: 2px solid #000; }
+                        .footer { margin-top: 24px; font-size: 12px; border-top: 1px dashed #666; padding-top: 10px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <div>
+                            <h2 style="margin: 0;">CASA ELECTRÓNICA</h2>
+                            <p style="margin: 3px 0; font-size: 12px;">CALLE 77AB #86A 40 · MEDELLÍN</p>
+                            <p style="margin: 0; font-size: 12px;">TEL: 3194500736 · casaelectronica01@gmail.com</p>
+                        </div>
+                        <img src="${LOGO_URL_DIRECTA}" alt="LOGO CASA ELECTRÓNICA">
+                    </div>
+
+                    <div class="info-grid">
+                        <div><strong>FACTURA / ORDEN N°:</strong> ${orden}</div>
+                        <div><strong>FECHA:</strong> ${fechaVenta}</div>
+                        <div><strong>CLIENTE:</strong> ${nombre}</div>
+                        <div><strong>TELÉFONO:</strong> ${telefono}</div>
+                        <div><strong>FORMA DE PAGO:</strong> ${metodoPago}</div>
+                        <div><strong>GARANTÍA:</strong> ${garantia}</div>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 65px; text-align: center;">CANT.</th>
+                                <th>DESCRIPCIÓN</th>
+                                <th style="width: 130px; text-align: right;">V. UNITARIO</th>
+                                <th style="width: 130px; text-align: right;">SUBTOTAL</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${filasHTML}
+                        </tbody>
+                    </table>
+
+                    <div class="total-box">
+                        TOTAL PAGADO: $ ${formatearMilesCOP(totalVenta) || '0'} COP
+                    </div>
+
+                    <div class="footer">
+                        <p><strong>¡GRACIAS POR SU COMPRA EN CASA ELECTRÓNICA!</strong></p>
+                        <p>Para efectos de garantía es indispensable presentar este comprobante y conservar los sellos intactos.</p>
+                    </div>
+
+                    <script>
+                        window.addEventListener('afterprint', () => window.close());
+                        window.onload = () => setTimeout(() => window.print(), 250);
+                    <\/script>
+                </body>
+                </html>
+            `);
+            w.document.close();
+        }
+
+        function enviarFacturaVentaWhatsApp() {
+            if (!currentOrderId) {
+                alert('PRIMERO GUARDA AL CLIENTE EN "1. IDENTIFICACIÓN".');
+                return;
+            }
+            const ordenObj = ordenesDB.find(o => String(o.orden) === String(currentOrderId)) || {};
+            let tel = String(ordenObj.telefono || document.getElementById('telefono').value).trim();
+            const nombre = ordenObj.nombre || document.getElementById('nombre').value;
+            const orden = ordenObj.orden || currentOrderId;
+
+            if (!tel) {
+                alert('EL CLIENTE NO TIENE TELÉFONO REGISTRADO.');
+                return;
+            }
+            if (tel.length === 10) tel = '57' + tel;
+
+            const itemsValidos = itemsFacturaVenta.filter(it => it.descripcion.trim() !== '');
+            let totalVenta = 0;
+            const detalleTexto = itemsValidos.map(it => {
+                const sub = it.cantidad * it.precioUnitario;
+                totalVenta += sub;
+                return `• ${it.cantidad}x ${it.descripcion}: $ ${formatearMilesCOP(sub) || '0'}`;
+            }).join('\n');
+
+            const garantia = document.getElementById('facGarantia').value.trim();
+            const lineaGarantia = garantia ? `\nGarantía: ${garantia}` : '';
+
+            const mensaje = `Casa Electrónica\n\nHola ${nombre}, gracias por tu compra. Aquí tienes el resumen de tu factura N° ${orden}:\n\n${detalleTexto}\n\nTotal pagado: $ ${formatearMilesCOP(totalVenta) || '0'}${lineaGarantia}\n\n¡Gracias por preferirnos!`;
+            window.open(`https://wa.me/${tel}?text=${encodeURIComponent(mensaje)}`, '_blank');
+        }
+        /* ================================================================== */
 
         /* ================= SINCRONIZACIÓN AL VOLVER A LA PESTAÑA ================= */
         async function sincronizarAlVolver(forzar = false) {
@@ -2171,8 +2648,10 @@
             const displayValue = visible ? 'inline-flex' : 'none';
             const btnTicket = document.getElementById('btnTicketId');
             const btnEntrada = document.getElementById('btnEntradaId');
+            const btnFactura = document.getElementById('btnIrAFacturaId');
             if (btnTicket) btnTicket.style.display = displayValue;
             if (btnEntrada) btnEntrada.style.display = displayValue;
+            if (btnFactura) btnFactura.style.display = displayValue;
         }
 
         function habilitarEdicionGeneral() {
@@ -2331,6 +2810,15 @@
                 sidebarContainer.style.display = 'none';
                 containerLayout.classList.add('full-width');
                 actualizarVistaSticker();
+            } else if (tabName === 'factura') {
+                document.getElementById('sectionFactura').classList.add('active');
+                document.getElementById('tabFactura').classList.add('active');
+                sidebarContainer.style.display = 'block';
+                containerLayout.classList.remove('full-width');
+                actualizarCabeceraFactura();
+                if (!currentOrderId) {
+                    showToast('RECUERDA GUARDAR AL CLIENTE EN IDENTIFICACIÓN');
+                }
             }
         }
 
@@ -2617,6 +3105,7 @@
                         </div>
                     </div>
                     <script>
+                        window.addEventListener('afterprint', () => window.close());
                         window.onload = function() {
                             setTimeout(function() {
                                 window.print();
@@ -2663,7 +3152,7 @@
             let html = `<option value="TODOS">TODOS LOS TÉCNICOS</option>`;
             tecnicosDB.forEach(tec => { html += `<option value="${tec}">${tec}</option>`; });
             selectTec.innerHTML = html;
-            selectTec.value = tecnicosDB.includes(valorActual) || valorActual === 'TODOS' ? valorActual : 'TODOS';
+            selectTec.value = (tecnicosDB.includes(valorActual) || valorActual === 'TODOS') ? valorActual : 'TODOS';
         }
 
         function abrirModalIngresos() {
@@ -2921,6 +3410,8 @@
             document.getElementById('btnActualizarRep').style.display = 'none';
             document.getElementById('btnMandarMensajeRep').style.display = 'none';
 
+            limpiarItemsFactura();
+            actualizarCabeceraFactura();
             actualizarVisibilidadBtnVaciar();
             renderOrdersList(document.getElementById('searchInput').value);
             switchTab('identificacion');
@@ -2980,6 +3471,7 @@
             document.getElementById('btnEditarRep').style.display = 'inline-flex';
             document.getElementById('btnMandarMensajeRep').style.display = 'inline-flex';
 
+            actualizarCabeceraFactura();
             actualizarVisibilidadBtnVaciar();
             renderOrdersList(document.getElementById('searchInput').value);
         }
@@ -3014,7 +3506,7 @@
                 nombre: document.getElementById('nombre').value.toUpperCase(),
                 telefono: document.getElementById('telefono').value.toUpperCase(),
                 articulo: document.getElementById('articulo').value.toUpperCase(),
-                marca: document.getElementById('marca').value.toUpperCase(),
+                marca: document.getElementById('marca').value.toUpperCase() || 'N/A',
                 modelo: document.getElementById('modelo').value.toUpperCase(),
                 serie: document.getElementById('serie').value.toUpperCase() || 'DESCONOCIDO',
                 contrasena: document.getElementById('contrasena').value.toUpperCase() || 'SIN CLAVE',
@@ -3145,7 +3637,7 @@
                         <span class="order-status-badge badge-${estadoClass}">${estado}</span>
                     </div>
                     <div class="order-client">${o.nombre || 'SIN NOMBRE'}</div>
-                    <div class="order-device">${o.articulo || ''} ${o.marca ? '- ' + o.marca : ''}</div>
+                    <div class="order-device">${o.articulo || ''} ${o.marca && o.marca !== 'N/A' ? '- ' + o.marca : ''}</div>
                     ${alertaHTML}
                 `;
                 container.appendChild(card);
@@ -3273,7 +3765,7 @@
                 alert('PERMITE LAS VENTANAS EMERGENTES EN TU NAVEGADOR PARA IMPRIMIR.');
                 return;
             }
-            w.document.write(`<!DOCTYPE html><html><head><title>Ticket</title><style>@page { size: 50mm 30mm; margin: 0; } body { width: 50mm; height: 30mm; margin: 0; font-family: Arial; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }</style></head><body><div style="font-size: 24pt; font-weight: 900;">${orden}</div><div style="font-size: 14pt; font-weight: bold;">${nombre}</div><script>window.onload = () => { window.print(); };<\/script></body></html>`);
+            w.document.write(`<!DOCTYPE html><html><head><title>Ticket</title><style>@page { size: 50mm 30mm; margin: 0; } body { width: 50mm; height: 30mm; margin: 0; font-family: Arial; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }</style></head><body><div style="font-size: 24pt; font-weight: 900;">${orden}</div><div style="font-size: 14pt; font-weight: bold;">${nombre}</div><script>window.addEventListener('afterprint', () => window.close()); window.onload = () => { window.print(); };<\/script></body></html>`);
             w.document.close();
         }
 
@@ -3416,6 +3908,7 @@
                             }
                         }
 
+                        window.addEventListener('afterprint', () => window.close());
                         window.onload = function() {
                             const mainBox = document.getElementById('ticketMain');
                             const principalEl = document.getElementById('ticketPrincipal');
@@ -3761,6 +4254,7 @@
 
                     <script>
                         (function() {
+                            window.addEventListener('afterprint', () => window.close());
                             let yaImprimio = false;
                             function dispararImpresion() {
                                 if (yaImprimio) return;
@@ -3839,6 +4333,7 @@
                     <div class="bloque"><strong>GARANTÍA:</strong> ${garantia}</div>
                     <div class="bloque" style="font-size: 18px;"><strong>TOTAL A PAGAR:</strong> $ ${totalPagar}</div>
                     <script>
+                        window.addEventListener('afterprint', () => window.close());
                         window.onload = () => setTimeout(() => window.print(), 300);
                     <\/script>
                 </body>
