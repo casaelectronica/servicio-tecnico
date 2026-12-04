@@ -1451,7 +1451,7 @@
 
                 <div class="search-box">
                     <i data-lucide="search"></i>
-                    <input type="text" id="searchInput" placeholder="BUSCAR NOMBRE, TELÉFONO O N° ORDEN...">
+                    <input type="text" id="searchInput" placeholder="BUSCAR NOMBRE, TELÉFONO, ORDEN O SERIAL...">
                 </div>
             </div>
 
@@ -3094,6 +3094,7 @@
             const hoy = new Date();
             const term = normalizarTextoBusqueda(filter);
             const termSoloDigitos = term.replace(/\D/g, '');
+            const termAlfanumerico = term.replace(/[^A-Z0-9]/g, '');
 
             const filtered = ordenesDB.filter(o => {
                 const estado = normalizarTextoBusqueda(o.estado || 'PENDIENTE');
@@ -3104,12 +3105,14 @@
                 const ordenStr = normalizarTextoBusqueda(o.orden);
                 const nombreStr = normalizarTextoBusqueda(o.nombre);
                 const telStr = String(o.telefono || '').replace(/\D/g, '');
+                const serieStr = normalizarTextoBusqueda(o.serie);
 
                 const coincideOrden = ordenStr.includes(term) || (termSoloDigitos && ordenStr.replace(/\D/g, '').includes(termSoloDigitos));
                 const coincideNombre = nombreStr.includes(term);
                 const coincideTelefono = termSoloDigitos ? telStr.includes(termSoloDigitos) : String(o.telefono || '').includes(term);
+                const coincideSerial = serieStr.includes(term) || (termAlfanumerico && serieStr.replace(/[^A-Z0-9]/g, '').includes(termAlfanumerico));
 
-                return coincideOrden || coincideNombre || coincideTelefono;
+                return coincideOrden || coincideNombre || coincideTelefono || coincideSerial;
             });
 
             const sorted = [...filtered].reverse();
